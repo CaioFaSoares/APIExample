@@ -13,6 +13,7 @@ import Combine
 class ViewModel: ObservableObject {
     
     @Published var status: Bool = false
+    @Published var isPosting: Bool = false
     @Published var posts: [Post] = []
 
     @Published var path: NavigationPath = NavigationPath()
@@ -34,6 +35,7 @@ class ViewModel: ObservableObject {
             
             DispatchQueue.main.async {
                 self.posts = decodedResponse.items
+//                self.posts = self.posts.sorted { $0.created.compare($1.created) == .orderedDescending }
                 self.status = true
             }
         } catch {
@@ -67,7 +69,7 @@ struct ContentView: View {
             }.disabled(!vm.status).buttonStyle(.bordered)
             .navigationDestination(for: Bool.self) { entry in
                 if entry == true {
-                    PostsView(posts: $vm.posts)
+                    PostsView(posts: $vm.posts, post: vm.submitPost, reload: vm.getPosts)
                 }
             }
         }
